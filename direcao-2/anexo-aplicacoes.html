@@ -384,7 +384,7 @@ function pc(k,x,y,w,h,alt){const [W,Hh,f]=P[k],sc=Math.min(w/W,h/Hh),rw=W*sc,rh=
   return `<div class="pin pc" role="img" aria-label="${alt}" style="left:${x+(w-rw)/2}px;top:${y}px;width:${rw}px;height:${rh}px;${BORD.includes(k)?'outline:1px solid #DCE2EB;':''}"><div style="width:${W}px;height:${Hh}px;transform:scale(${sc});transform-origin:0 0;position:relative;overflow:hidden">${f()}</div></div>`}
 const cap=(x,y,w,t,dark)=>`<p class="pin" style="left:${x}px;top:${y}px;width:${w}px;font-size:24px;line-height:1.4;margin:0;color:${dark?MUT2:MUT}">${t}</p>`;
 const ttl=(a,b,sz=72)=>`<div class="hd"><h2 class="d" style="font-size:${sz}px;margin:0">${a} <b>${b}</b></h2></div>`;
-const foot=()=>'<div class="foot"><p class="ft">CTC · Anexo de aplicações da marca</p><p class="ft pg"></p></div>';
+const foot=()=>'<div class="foot"><p class="ft">Anexo de aplicações da marca</p><p class="ft pg"></p></div>';
 function slidesHTML(){const c=by(CORES,st.cor),S=[];
   const sl=(id,cls,b)=>S.push(`<div class="sl"><section id="${id}" class="${cls}">${b}${foot()}</section></div>`);
   const capaSym=()=>S2(1920,1080,1422,530,370,{});
@@ -452,7 +452,7 @@ const slides=[...deck.children];
 const go=i=>{i=Math.max(0,Math.min(slides.length-1,i));deck.scrollTo({left:i*deck.clientWidth,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})};
 const cur=()=>Math.round(deck.scrollLeft/Math.max(1,deck.clientWidth));
 // logo no rodapé
-const logos=()=>document.querySelectorAll('.foot').forEach(f=>{if(f.querySelector('.fl'))return;const sec=f.closest('section');const dark=sec&&sec.classList.contains('dark');const ft=f.querySelector('.ft');const w=document.createElement('span');w.className='fl';const im=new Image();im.src=dark?'logo-branco.png':'logo-azul.png';im.alt='CTC';w.append(im);if(ft)w.append(ft);f.prepend(w)});logos();new MutationObserver(logos).observe(deck,{childList:true});
+const logos=()=>document.querySelectorAll('.foot').forEach(f=>{if(f.querySelector('.fl'))return;const sec=f.closest('section');const dark=sec&&sec.classList.contains('dark');const ft=f.querySelector('.ft');const w=document.createElement('span');w.className='fl';const im=new Image();im.src=dark?'logo-branco.png':'logo-azul.png';im.alt='CTC';w.append(im);if(ft){ft.textContent=ft.textContent.replace(/^\s*CTC\s*·\s*/,'');w.append(ft)}f.prepend(w)});logos();new MutationObserver(logos).observe(deck,{childList:true});
 
 // títulos e nomes sempre em uma linha por linha, encolhendo se faltar espaço (qualquer fonte)
 const FIT='section .d, section p.pn';

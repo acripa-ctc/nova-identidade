@@ -540,7 +540,7 @@ const slides=[...deck.children];
 const go=i=>{i=Math.max(0,Math.min(slides.length-1,i));deck.scrollTo({left:i*deck.clientWidth,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})};
 const cur=()=>Math.round(deck.scrollLeft/Math.max(1,deck.clientWidth));
 // logo no rodapé
-const logos=()=>document.querySelectorAll('.foot').forEach(f=>{if(f.querySelector('.fl'))return;const sec=f.closest('section');const dark=sec&&sec.classList.contains('dark');const ft=f.querySelector('.ft');const w=document.createElement('span');w.className='fl';const im=new Image();im.src=dark?'logo-branco.png':'logo-azul.png';im.alt='CTC';w.append(im);if(ft)w.append(ft);f.prepend(w)});logos();new MutationObserver(logos).observe(deck,{childList:true});
+const logos=()=>document.querySelectorAll('.foot').forEach(f=>{if(f.querySelector('.fl'))return;const sec=f.closest('section');const dark=sec&&sec.classList.contains('dark');const ft=f.querySelector('.ft');const w=document.createElement('span');w.className='fl';const im=new Image();im.src=dark?'logo-branco.png':'logo-azul.png';im.alt='CTC';w.append(im);if(ft){ft.textContent=ft.textContent.replace(/^\s*CTC\s*·\s*/,'');w.append(ft)}f.prepend(w)});logos();new MutationObserver(logos).observe(deck,{childList:true});
 
 // títulos e nomes sempre em uma linha por linha, encolhendo se faltar espaço (qualquer fonte)
 const FIT='section .d, section p.pn';
