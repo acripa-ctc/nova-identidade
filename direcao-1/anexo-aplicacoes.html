@@ -236,6 +236,7 @@ section{padding:72px 128px 136px}
 .cm button[aria-current]{background:#14171c;color:#fff}
 .cm b{font-weight:600;min-width:22px;color:#8a909a}.cm button[aria-current] b{color:#c9cdd2}
 @media(max-width:900px){#pn{left:auto;right:12px;bottom:76px}}
+section .gi>*,section .col{min-width:0}
 .toc{cursor:pointer;transition:opacity .2s}.toc:hover{opacity:.7}
 </style><!--/rodape-v1--></head>
 <body>
@@ -474,6 +475,22 @@ const go=i=>{i=Math.max(0,Math.min(slides.length-1,i));deck.scrollTo({left:i*dec
 const cur=()=>Math.round(deck.scrollLeft/Math.max(1,deck.clientWidth));
 // logo no rodapé
 const logos=()=>document.querySelectorAll('.foot').forEach(f=>{if(f.querySelector('.fl'))return;const sec=f.closest('section');const dark=sec&&sec.classList.contains('dark');const ft=f.querySelector('.ft');const w=document.createElement('span');w.className='fl';const im=new Image();im.src=dark?'logo-branco.png':'logo-azul.png';im.alt='CTC';w.append(im);if(ft)w.append(ft);f.prepend(w)});logos();new MutationObserver(logos).observe(deck,{childList:true});
+
+// títulos e nomes sempre em uma linha por linha, encolhendo se faltar espaço (qualquer fonte)
+const FIT='section .d, section p.pn';
+const fitAll=()=>{document.querySelectorAll(FIT).forEach(el=>{
+  if(!el.dataset.fs){el.dataset.fs=parseFloat(getComputedStyle(el).fontSize)}
+  const fs=+el.dataset.fs;el.style.fontSize=fs+'px';el.style.whiteSpace='nowrap';
+  const avail=el.clientWidth||(el.parentElement&&el.parentElement.clientWidth)||0;if(!avail)return;
+  const need=el.scrollWidth;
+  if(need>avail+1){const k=avail/need;if(k>=.6){el.style.fontSize=(fs*k*.99)+'px'}else{el.style.whiteSpace='';el.style.fontSize=fs*.6+'px'}}
+})};
+let fr=0;const fitSoon=()=>{cancelAnimationFrame(fr);fr=requestAnimationFrame(fitAll)};
+fitSoon();if(document.fonts){document.fonts.ready.then(fitSoon);document.fonts.addEventListener&&document.fonts.addEventListener('loadingdone',fitSoon)}
+new MutationObserver(fitSoon).observe(document.documentElement,{attributes:true,attributeFilter:['style','class']});
+new MutationObserver(fitSoon).observe(document.body,{attributes:true,attributeFilter:['class']});
+new MutationObserver(m=>{if(m.some(r=>r.target===deck||[...r.addedNodes].some(n=>n.nodeType===1&&n.tagName==='SECTION')))fitSoon()}).observe(deck,{childList:true,subtree:true});
+addEventListener('resize',fitSoon);
 // sumário clicável
 document.querySelectorAll('.toc').forEach(t=>{const n=parseInt((t.querySelector('.tocn')||{}).textContent,10);if(!n)return;t.setAttribute('role','link');t.tabIndex=0;t.setAttribute('aria-label','Ir para '+(t.querySelector('.toct')||t).textContent.trim());const f=()=>go(n-1);t.addEventListener('click',f);t.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();f()}})});
 // menu de capítulos no contador
