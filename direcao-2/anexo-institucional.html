@@ -221,7 +221,23 @@ section{padding:72px 128px 136px}
 .nv-b svg{width:20px;height:20px}.nv-b:focus-visible{outline:3px solid #9aa0a8;outline-offset:1px}
 .nv-n{min-width:52px;text-align:center}
 </style>
-</head>
+<!--rodape-v1--><style id="rodape-v1">
+.nv{left:50%!important;right:auto!important;transform:translateX(-50%)}
+#pn{left:calc(50% + 92px);right:auto;bottom:20px;top:auto}
+.foot .fl{display:flex;align-items:center;gap:28px}
+.foot .fl img{height:34px;width:auto;display:block}
+.nv-n{cursor:pointer;border:0;background:transparent;color:inherit;font:inherit;padding:0 10px;height:40px;border-radius:999px}
+.nv-n:hover{background:rgba(255,255,255,.14)}
+.cm{position:fixed;left:50%;bottom:76px;transform:translateX(-50%);z-index:21;width:min(360px,calc(100vw - 32px));max-height:min(70vh,560px);overflow:auto;background:#fff;color:#14171c;border-radius:14px;box-shadow:0 18px 48px rgba(3,13,34,.38),0 0 0 1px rgba(3,13,34,.08);padding:8px;font:14px/1.35 'Inter Tight',system-ui,sans-serif}
+.cm[hidden]{display:none}
+.cm h3{font-size:12px;font-weight:600;color:#5d636e;margin:6px 10px 6px;text-transform:uppercase;letter-spacing:.06em}
+.cm button{display:flex;gap:12px;width:100%;text-align:left;border:0;background:transparent;padding:9px 10px;border-radius:8px;cursor:pointer;font:inherit;color:inherit}
+.cm button:hover,.cm button:focus-visible{background:#f1f3f5;outline:none}
+.cm button[aria-current]{background:#14171c;color:#fff}
+.cm b{font-weight:600;min-width:22px;color:#8a909a}.cm button[aria-current] b{color:#c9cdd2}
+@media(max-width:900px){#pn{left:auto;right:12px;bottom:76px}}
+.toc{cursor:pointer;transition:opacity .2s}.toc:hover{opacity:.7}
+</style><!--/rodape-v1--></head>
 <body>
 <a class="bk" href="index.html">← Brandbook Direção 2</a>
 <div class="deck" id="deck">
@@ -434,7 +450,7 @@ function render(){
 $('pn').addEventListener('click',ev=>{const b=ev.target.closest('.pn-c');if(!b)return;st[b.dataset.k]=b.dataset.v;render();const nb=document.querySelector(`.pn-c[data-k="${b.dataset.k}"][data-v="${b.dataset.v}"]`);if(nb)nb.focus()});
 $('reset').addEventListener('click',()=>{st={...DEF};render()});
 addEventListener('storage',e=>{if(e.key!==KEY||!e.newValue)return;try{const s=JSON.parse(e.newValue);for(const k in DEF)if(s[k])st[k]=s[k];render()}catch(_){}});
-const pn=$('pn'),PK=KEY+'-pos';
+const pn=$('pn'),PK=KEY+'-pos2';
 function setMin(m){pn.classList.toggle('min',m);$('tg').setAttribute('aria-expanded',String(!m));$('tg').setAttribute('aria-label',m?'Abrir o painel':'Recolher o painel');keep()}
 function keep(){const r=pn.getBoundingClientRect();if(!pn.style.left)return;const x=Math.min(Math.max(8,r.left),innerWidth-r.width-8),y=Math.min(Math.max(8,r.top),innerHeight-Math.min(r.height,innerHeight-16)-8);pn.style.left=x+'px';pn.style.top=y+'px'}
 $('tg').addEventListener('click',e=>{e.stopPropagation();setMin(!pn.classList.contains('min'))});
@@ -457,5 +473,29 @@ fit();upd();render();
 if(document.fonts)document.fonts.ready.then(render);
 }
 </script>
-</body>
+<!--rodape-v1--><script id="rodape-v1-js">
+(()=>{
+const deck=document.getElementById('deck');if(!deck)return;
+const slides=[...deck.children];
+const go=i=>{i=Math.max(0,Math.min(slides.length-1,i));deck.scrollTo({left:i*deck.clientWidth,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})};
+const cur=()=>Math.round(deck.scrollLeft/Math.max(1,deck.clientWidth));
+// logo no rodapé
+const logos=()=>document.querySelectorAll('.foot').forEach(f=>{if(f.querySelector('.fl'))return;const sec=f.closest('section');const dark=sec&&sec.classList.contains('dark');const ft=f.querySelector('.ft');const w=document.createElement('span');w.className='fl';const im=new Image();im.src=dark?'logo-branco.png':'logo-azul.png';im.alt='CTC';w.append(im);if(ft)w.append(ft);f.prepend(w)});logos();new MutationObserver(logos).observe(deck,{childList:true});
+// sumário clicável
+document.querySelectorAll('.toc').forEach(t=>{const n=parseInt((t.querySelector('.tocn')||{}).textContent,10);if(!n)return;t.setAttribute('role','link');t.tabIndex=0;t.setAttribute('aria-label','Ir para '+(t.querySelector('.toct')||t).textContent.trim());const f=()=>go(n-1);t.addEventListener('click',f);t.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();f()}})});
+// menu de capítulos no contador
+{const pn=document.getElementById('pn'),tg=document.getElementById('tg');if(pn&&tg&&!pn.classList.contains('min'))tg.click()}
+const old=document.getElementById('nvn');if(!old)return;
+const b=document.createElement('button');b.type='button';b.id='nvn';b.className='nv-n';b.setAttribute('aria-live','polite');b.setAttribute('aria-haspopup','true');b.setAttribute('aria-expanded','false');b.title='Ver sumário';b.textContent=old.textContent;old.replaceWith(b);
+const name=(s,i)=>{const q=s.querySelector('.chap,h1,h2,.d');let t=q?(q.innerText||q.textContent):'';t=t.replace(/\s+/g,' ').trim();if(i===0)t=t||'Capa';return t?t.slice(0,60):'Slide '+(i+1)};
+const cm=document.createElement('div');cm.className='cm';cm.hidden=true;cm.setAttribute('role','menu');cm.innerHTML='<h3>Sumário</h3>'+slides.map((s,i)=>'<button type="button" role="menuitem" data-i="'+i+'"><b>'+String(i+1).padStart(2,'0')+'</b><span></span></button>').join('');
+cm.querySelectorAll('button').forEach((x,i)=>x.querySelector('span').textContent=name(slides[i],i));
+document.body.append(cm);
+const close=()=>{cm.hidden=true;b.setAttribute('aria-expanded','false')};
+b.addEventListener('click',e=>{e.stopPropagation();if(!cm.hidden)return close();const c=cur();cm.querySelectorAll('button').forEach((x,i)=>x.toggleAttribute('aria-current',i===c));cm.hidden=false;b.setAttribute('aria-expanded','true');const a=cm.querySelector('[aria-current]');if(a){a.scrollIntoView({block:'nearest'});a.focus()}});
+cm.addEventListener('click',e=>{const x=e.target.closest('button[data-i]');if(!x)return;go(+x.dataset.i);close();b.focus()});
+document.addEventListener('click',e=>{if(!cm.hidden&&!cm.contains(e.target))close()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!cm.hidden){close();b.focus()}},true);
+})();
+</script><!--/rodape-v1--></body>
 </html>
